@@ -210,9 +210,9 @@ export default function CompanyOnboarding() {
     if (status.data?.status === "Active") setStep(4);
   }, [status.data?.status]);
   useEffect(() => {
-    if (!user.email && !token)
+    if (!user.email && !token && !returnedOrderId)
       navigate(`/${PageRoutes.signup}`, { replace: true });
-  }, [user.email, token, navigate]);
+  }, [user.email, token, returnedOrderId, navigate]);
   const update = (key: string, value: string) => {
     setDraft((old: any) => ({ ...old, [key]: value }));
     setError("");
@@ -321,6 +321,20 @@ export default function CompanyOnboarding() {
       }
     }
   };
+  if (returnedOrderId && !token)
+    return (
+      <SignupShell
+        step={3}
+        title="Resume your registration"
+        subtitle="Your payment needs its original registration session"
+      >
+        <Text role="alert" textAlign="center">
+          We couldn’t restore this payment session. Open the payment return in
+          the same browser where you started registration, or contact
+          get@onculture.io for help. Don’t start another payment.
+        </Text>
+      </SignupShell>
+    );
   if (step === 4)
     return (
       <SignupComplete

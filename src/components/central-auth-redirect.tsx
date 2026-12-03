@@ -1,28 +1,14 @@
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 
-// Keep existing checkout sessions on their original origin during migration.
-// Their signup token is deliberately never copied into a redirect URL.
 export default function CentralAuthRedirect({
   path,
-  children,
 }: {
-  path: "/login" | "/signup";
-  children?: ReactNode;
+  path: "/login";
 }) {
   const [params] = useSearchParams();
-  const [legacy, setLegacy] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (
-      path === "/signup" &&
-      sessionStorage.getItem("signup-checkout-token") &&
-      children
-    ) {
-      setLegacy(true);
-      return;
-    }
     try {
       const url = new URL(
         path,
@@ -36,8 +22,7 @@ export default function CentralAuthRedirect({
     } catch {
       setFailed(true);
     }
-  }, [path, params, children]);
-  if (legacy) return children;
+  }, [path, params]);
   return (
     <p role={failed ? "alert" : "status"}>
       {failed
