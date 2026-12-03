@@ -102,21 +102,13 @@ export const routes: RouteObject[] = [
         children: [
           {
             index: true,
-            element: (
-              <CentralAuthRedirect path="/signup">
-                <SignUp />
-              </CentralAuthRedirect>
-            ),
+            element: <SignUp />,
           },
           { path: PageRoutes.signupSuccess, element: <SignupSuccess /> },
           { path: PageRoutes.signupFailure, element: <SignupFailure /> },
           {
             path: PageRoutes.companyOnboarding,
-            element: (
-              <CentralAuthRedirect path="/signup">
-                <CompanyOnboarding />
-              </CentralAuthRedirect>
-            ),
+            element: <CompanyOnboarding />,
           },
         ],
       },

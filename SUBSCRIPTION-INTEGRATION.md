@@ -1,5 +1,18 @@
 # Subscription signup integration
 
+Registration lives on this landing app at `/register` and `/register/company`.
+The `/login` route forwards sign-in to `VITE_AUTH_URL`; password setup and
+recovery stay on the auth portal. New registration visits do not leave this app.
+
+Set the backend `SIGNUP_BILLING_RETURN_URL` to this app's `/register/company`
+for new payments (dev: `https://dev.onculture.io/register/company`; staging:
+`https://demo.onculture.io/register/company`; production:
+`https://onculture.io/register/company`). Auth's old `/signup` entry forwards
+fresh visits and payment returns here, preserving only `price` and `orderId`.
+Already-started auth-origin checkouts remain there until completion; signup
+tokens are never copied between origins or placed in URLs. Deploy the matching
+auth change before relying on old auth payment return URLs.
+
 Pricing reads the backend public plan catalog. Plan price IDs survive signup
 navigation. The public Custom card submits `/subscription-enquiries`; negotiated
 tenant plans are never displayed. Successful submission means queued for delivery,
