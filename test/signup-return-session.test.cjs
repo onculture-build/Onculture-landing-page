@@ -21,15 +21,18 @@ const bundle = buildSync({
       import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
       import { store } from './src/services/store';
       import CompanyOnboarding from './src/pages/auth/company';
-      export const render = () => renderToStaticMarkup(
-        <QueryClientProvider client={new QueryClient()}>
+      export const render = (enabled = true, entry = '/register/company?orderId=returned-payment') => {
+        const client = new QueryClient();
+        client.setQueryData(['billingRollout'], { enabled, mode: enabled ? 'sandbox' : 'disabled' });
+        return renderToStaticMarkup(
+        <QueryClientProvider client={client}>
           <Provider store={store}><ChakraProvider>
-            <MemoryRouter initialEntries={['/register/company?orderId=returned-payment']}>
+            <MemoryRouter initialEntries={[entry]}>
               <CompanyOnboarding />
             </MemoryRouter>
           </ChakraProvider></Provider>
         </QueryClientProvider>
-      );`,
+      ); };`,
     resolveDir: path.resolve(__dirname, ".."),
     loader: "tsx",
   },
@@ -66,4 +69,25 @@ test("an existing checkout token resumes checkout instead of showing the missing
     /Resume your registration|couldn’t restore this payment session/,
   );
   values.clear();
+});
+
+test("disabled billing retains existing payment sessions and hides checkout", () => {
+  values.set("signup-checkout-token", "synthetic-retained-token");
+  const html = compiled.exports.render(false);
+  assert.match(html, /saved registration has been retained/);
+  assert.doesNotMatch(
+    html,
+    /How would you like to pay|Pay online|Choose your plan/,
+  );
+  assert.equal(values.get("signup-checkout-token"), "synthetic-retained-token");
+  values.clear();
+});
+test("disabled billing offers company registration without subscription or payment steps", () => {
+  values.clear();
+  const html = compiled.exports.render(false, "/register/company");
+  assert.match(html, /Submit registration/);
+  assert.doesNotMatch(
+    html,
+    /Choose your plan|How would you like to pay|>Subscription<|>Payment</,
+  );
 });

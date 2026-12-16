@@ -1,3 +1,4 @@
+import { useBillingEnabled } from '../services/queries/billing-rollout';
 import { Box, Flex, Image, Show, Text } from '@chakra-ui/react';
 import { navLinks } from './navlinks';
 import { NavLink, useNavigate } from 'react-router-dom';
@@ -7,6 +8,7 @@ import { PageRoutes } from '../lib/constants';
 import CustomButton from '../components/custom-button';
 
 const Navbar = () => {
+  const billingEnabled = useBillingEnabled();
   const navigate = useNavigate();
 
   return (
@@ -29,7 +31,7 @@ const Navbar = () => {
             />
           </Box>
           <Flex as={'ul'} gap={28} hideBelow={'1000px'}>
-            {navLinks.map((link) => (
+            {navLinks.filter(link => billingEnabled || link.href !== PageRoutes.pricing).map((link) => (
               <NavLink
                 key={link.id}
                 to={link.href}

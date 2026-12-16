@@ -43,9 +43,10 @@ export const formatPlanPrice = (price: PlanPrice) => {
     : formatter.format(amount);
 };
 
-export const useGetSubscriptionPlans = () =>
+export const useGetSubscriptionPlans = (enabled = true) =>
   useQuery({
     queryKey: ["publicSubscriptionPlans"],
+    enabled,
     queryFn: async (): Promise<PublicPlan[]> => {
       const res = await axios.get(URLS.getSubscriptionPlans);
       return res.data.data;

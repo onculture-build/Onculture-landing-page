@@ -1,3 +1,4 @@
+import { useBillingEnabled } from '../services/queries/billing-rollout';
 import {
   Box,
   Drawer,
@@ -20,6 +21,7 @@ import { PageRoutes } from '../lib/constants';
 const MobileNavigation = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
 
+  const billingEnabled = useBillingEnabled();
   const navigate = useNavigate();
 
   return (
@@ -53,7 +55,7 @@ const MobileNavigation = () => {
           </Flex>
           <Stack>
             <Flex as={'ul'} direction={'column'} gap={8} mt={28}>
-              {navLinks.map((link) => (
+              {navLinks.filter(link => billingEnabled || link.href !== PageRoutes.pricing).map((link) => (
                 <NavLink key={link.id} to={link.href} onClick={onClose}>
                   <Text fontSize={'heading5'} fontWeight={'semiBold'}>
                     {link.label}

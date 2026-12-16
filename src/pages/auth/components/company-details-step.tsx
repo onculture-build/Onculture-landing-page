@@ -33,7 +33,11 @@ export default function CompanyDetailsStep({
   onContinue,
   setError,
   errors = {},
+  busy = false,
+  continueLabel = "Next",
 }: {
+  busy?: boolean;
+  continueLabel?: string;
   draft: SignupDraft;
   update: (key: string, value: string) => void;
   checkedCode: string;
@@ -215,8 +219,14 @@ export default function CompanyDetailsStep({
           >
             Back
           </CustomButton>
-          <CustomButton type="submit" w="full" h="4rem" padding={3}>
-            Next
+          <CustomButton
+            loading={busy}
+            type="submit"
+            w="full"
+            h="4rem"
+            padding={3}
+          >
+            {continueLabel}
           </CustomButton>
         </Flex>
       </Stack>

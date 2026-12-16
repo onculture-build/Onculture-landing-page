@@ -14,13 +14,16 @@ const steps = ["Admin Details", "Company Details", "Subscription", "Payment"];
 
 export default function SignupStepper({
   currentStep,
+  billingEnabled = true,
 }: {
   currentStep: number;
+  billingEnabled?: boolean;
 }) {
+  const visibleSteps = billingEnabled ? steps : steps.slice(0, 2);
   return (
     <Stack w="full" maxW="520px" mx="auto">
       <Stepper index={currentStep} colorScheme="purple" gap="0">
-        {steps.map((step, index) => (
+        {visibleSteps.map((step, index) => (
           <Step
             key={step}
             style={{
@@ -66,7 +69,7 @@ export default function SignupStepper({
               {step}
             </Text>
 
-            {index < steps.length - 1 && (
+            {index < visibleSteps.length - 1 && (
               <StepSeparator
                 style={{
                   position: "absolute",
