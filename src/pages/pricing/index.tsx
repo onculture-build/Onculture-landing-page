@@ -1,3 +1,4 @@
+import { useBillingRollout } from "../../services/queries/billing-rollout";
 import React from "react";
 import {
   Box,
@@ -18,6 +19,8 @@ import CustomButton from "../../components/custom-button";
 import { PageRoutes } from "../../lib/constants";
 
 const Pricing = () => {
+  const rollout = useBillingRollout();
+  const billingEnabled = rollout.isSuccess && rollout.data.enabled;
   const navigate = useNavigate();
   const [customOpen, setCustomOpen] = React.useState(false);
   const [interval, setInterval] = React.useState("Monthly");
@@ -27,7 +30,7 @@ const Pricing = () => {
     isLoading,
     isError,
     refetch,
-  } = useGetSubscriptionPlans();
+  } = useGetSubscriptionPlans(billingEnabled);
   const currencies = [
     ...new Set(
       plans.flatMap((plan) => plan.prices.map((price) => price.currency)),
@@ -48,6 +51,29 @@ const Pricing = () => {
     ? interval
     : (intervals[0] ?? "");
 
+  if (rollout.isPending)
+    return (
+      <Box p={12} textAlign="center">
+        <Spinner label="Checking pricing availability" />
+      </Box>
+    );
+  if (rollout.isError)
+    return (
+      <Stack p={12} align="center">
+        <Text>Unable to check pricing availability.</Text>
+        <CustomButton onClick={() => rollout.refetch()}>Retry</CustomButton>
+      </Stack>
+    );
+  if (!billingEnabled)
+    return (
+      <Stack as="main" p={12} align="center">
+        <Heading size="lg">Get started with OnCulture</Heading>
+        <Text>Contact our team for access and pricing.</Text>
+        <CustomButton onClick={() => navigate("/" + PageRoutes.signup)}>
+          Register your company
+        </CustomButton>
+      </Stack>
+    );
   return (
     <Box as="main" className="pricing-page">
       <Stack className="pricing-hero" align="center" spacing={6}>

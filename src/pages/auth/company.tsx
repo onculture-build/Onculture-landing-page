@@ -1,3 +1,5 @@
+import { useBillingRollout } from "../../services/queries/billing-rollout";
+import CustomButton from "../../components/custom-button";
 import { useEffect, useState } from "react";
 import { Text } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
@@ -68,8 +70,14 @@ export default function CompanyOnboarding() {
     returnedOrderId && /^[a-f0-9-]{36}$/i.test(returnedOrderId)
       ? returnedOrderId
       : null;
+  const rollout = useBillingRollout();
+  const billingEnabled = rollout.isSuccess && rollout.data.enabled;
+  const [registrationMessage, setRegistrationMessage] = useState("");
   const signup = useRegisterCompany();
-  const catalog = useGetSubscriptionPlans();
+  const catalog = useGetSubscriptionPlans(billingEnabled);
+  useEffect(() => {
+    if (rollout.isSuccess && !rollout.data.enabled && !token) setStep(1);
+  }, [rollout.isSuccess, rollout.data?.enabled, token]);
   const plans = catalog.data || [];
   const selectedPlan = plans.find((plan) =>
     plan.prices.some((price) => price.id === priceId),
@@ -103,7 +111,7 @@ export default function CompanyOnboarding() {
   });
   const status = useQuery({
     queryKey: ["signup-checkout", token],
-    enabled: !!token,
+    enabled: billingEnabled && !!token,
     queryFn: () => signupRequest(token),
     refetchInterval: (query) => {
       if (
@@ -122,12 +130,13 @@ export default function CompanyOnboarding() {
   const confirmation = useQuery({
     queryKey: ["signup-payment-return", token, paymentReturnId],
     enabled: Boolean(
-      token &&
-      paymentReturnId &&
-      step === 3 &&
-      !["Active", "Provisioning", "ProvisioningFailed"].includes(
-        status.data?.status,
-      ),
+      billingEnabled &&
+        token &&
+        paymentReturnId &&
+        step === 3 &&
+        !["Active", "Provisioning", "ProvisioningFailed"].includes(
+          status.data?.status,
+        ),
     ),
     queryFn: async () => {
       const payment = await signupRequest(
@@ -243,7 +252,35 @@ export default function CompanyOnboarding() {
       setSeats(1);
   };
   const register = async () => {
+    if (signup.isPending || !rollout.isSuccess) return;
     setError("");
+    if (!billingEnabled) {
+      if (token) return;
+      if (sessionStorage.getItem("signup-legal-accepted") !== "true")
+        return navigate("/" + PageRoutes.signup);
+      try {
+        const result = await signup.mutateAsync({
+          userInfo: user,
+          companyInfo: {
+            name: draft.name.trim(),
+            code: draft.code,
+            email: user.email,
+            phone: draft.phone?.trim() || undefined,
+            industry: draft.industry,
+            employeeRange: draft.employeeRange,
+            countryId: country?.id,
+          },
+        });
+        setRegistrationMessage(
+          result.data?.message ||
+            "Your registration has been received. We will email you when your company is approved.",
+        );
+      } catch (error) {
+        setFieldErrors(signupValidationErrors(error));
+        setError(signupError(error));
+      }
+      return;
+    }
     setFieldErrors({});
     if (!selectedPlan || !selectedPrice)
       return setError("Choose an available plan.");
@@ -321,6 +358,43 @@ export default function CompanyOnboarding() {
       }
     }
   };
+  if (rollout.isPending)
+    return (
+      <Text role="status" textAlign="center" p={12}>
+        Checking registration availability…
+      </Text>
+    );
+  if (rollout.isError)
+    return (
+      <SignupShell step={1} title="Registration" subtitle="">
+        <Text role="alert">
+          Unable to check registration availability. Your details have been
+          kept.
+        </Text>
+        <CustomButton onClick={() => rollout.refetch()}>Retry</CustomButton>
+      </SignupShell>
+    );
+  if (!billingEnabled && token)
+    return (
+      <SignupShell
+        step={1}
+        title="Registration saved"
+        subtitle="Payments are currently unavailable"
+      >
+        <Text>
+          Your saved registration has been retained. If you already paid,
+          contact get@onculture.io. Please do not start another payment.
+        </Text>
+      </SignupShell>
+    );
+  if (registrationMessage)
+    return (
+      <SignupShell step={2} title="Registration received" subtitle="">
+        <Text role="status" textAlign="center">
+          {registrationMessage}
+        </Text>
+      </SignupShell>
+    );
   if (returnedOrderId && !token)
     return (
       <SignupShell
@@ -396,6 +470,8 @@ export default function CompanyOnboarding() {
       )}
       {step === 1 && (
         <CompanyDetailsStep
+          busy={signup.isPending}
+          continueLabel={billingEnabled ? "Next" : "Submit registration"}
           errors={fieldErrors}
           draft={draft}
           update={update}
@@ -407,6 +483,10 @@ export default function CompanyOnboarding() {
           ranges={ranges}
           setError={setError}
           onContinue={() => {
+            if (!billingEnabled) {
+              void register();
+              return;
+            }
             setCurrency(currency || (draft.country === "NG" ? "NGN" : "USD"));
             setStep(2);
           }}

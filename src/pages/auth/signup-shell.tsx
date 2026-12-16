@@ -1,3 +1,4 @@
+import { useBillingEnabled } from "../../services/queries/billing-rollout";
 import { ReactNode } from "react";
 import { Box, Heading, Stack, Text, Link } from "@chakra-ui/react";
 import { Link as RouterLink } from "react-router-dom";
@@ -16,6 +17,7 @@ export default function SignupShell({
   wide?: boolean | "plans" | "payment";
   children: ReactNode;
 }) {
+  const billingEnabled = useBillingEnabled();
   return (
     <Box
       as="main"
@@ -28,7 +30,7 @@ export default function SignupShell({
       flexDirection="column"
       justifyContent="center"
     >
-      <SignupStepper currentStep={step} />
+      <SignupStepper currentStep={step} billingEnabled={billingEnabled} />
       <Stack spacing={2} textAlign="center" mt={8} mb={7}>
         <Heading
           as="h1"

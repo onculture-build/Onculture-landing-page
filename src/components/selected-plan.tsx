@@ -1,3 +1,4 @@
+import { useBillingEnabled } from "../services/queries/billing-rollout";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import { Box, Link, Text } from "@chakra-ui/react";
 import {
@@ -8,9 +9,14 @@ import { PageRoutes } from "../lib/constants";
 
 const SelectedPlan = () => {
   const [params] = useSearchParams();
+  const billingEnabled = useBillingEnabled();
   const priceId = params.get("price");
-  const { data: plans, isLoading, isError } = useGetSubscriptionPlans();
-  if (!priceId) return null;
+  const {
+    data: plans,
+    isLoading,
+    isError,
+  } = useGetSubscriptionPlans(billingEnabled);
+  if (!billingEnabled || !priceId) return null;
   const plan = plans?.find((candidate) =>
     candidate.prices.some((price) => price.id === priceId),
   );
