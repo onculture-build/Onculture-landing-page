@@ -1,114 +1,128 @@
 import {
   Box,
   Card,
-  Stack,
+  Flex,
   Heading,
   List,
   ListItem,
-  ListIcon,
+  Stack,
   Text,
-  Flex,
-} from '@chakra-ui/react';
-import React from 'react';
-import { BiCheck } from 'react-icons/bi';
-import { useNavigate } from 'react-router-dom';
-import { AppUtilities } from '../../app.utiilities';
-import CustomButton from '../../components/custom-button';
+} from "@chakra-ui/react";
+import CustomButton from "../../components/custom-button";
+import {
+  formatPlanPrice,
+  PlanPrice,
+  PublicPlan,
+} from "../../services/queries/subscriptions.query";
 
-interface PricingProps {
-  recommended: boolean;
-  name: string;
-  price: number;
-  description: string;
-  benefits: Record<string, any>[] | string[];
-  type: 'month' | 'year';
-  isOnboardingPage?: boolean;
-  onClick?: () => void;
-}
+type PricingProps = {
+  onClick: () => void;
+  selectable?: boolean;
+  selected?: boolean;
+  actionLabel?: string;
+} & (
+  | { plan: PublicPlan; price: PlanPrice }
+  | { plan?: undefined; price?: undefined }
+);
+
+const customFeatures = [
+  "Pick only the modules you need",
+  "Pricing based on your team size",
+  "Monthly or yearly billing",
+  "Pay online or by invoice",
+  "A walkthrough with our team",
+];
 
 const PricingCard = ({
-  recommended,
-  name,
+  plan,
   price,
-  description,
-  benefits,
-  type,
-  isOnboardingPage = false,
   onClick,
+  selectable = false,
+  selected = false,
+  actionLabel,
 }: PricingProps) => {
-  const navigate = useNavigate();
+  const features = plan
+    ? plan.grants
+        .filter(({ capability }) => capability.moduleKey)
+        .map(({ limit, capability }) =>
+          capability.hasLimit
+            ? `${capability.name}: ${limit ?? "Unlimited"}`
+            : capability.name,
+        )
+    : customFeatures;
+
   return (
     <Card
-      h={'100%'}
-      py={16}
-      px={10}
-      position={'relative'}
-      cursor={'pointer'}
-      bgColor={'rgba(245, 248, 254, 1)'}
-      className='pricing-card'
+      className={
+        plan
+          ? `pricing-card${selected ? " pricing-selected" : ""}`
+          : "pricing-card pricing-custom"
+      }
+      variant="unstyled"
     >
-      {recommended && (
-        <Box
-          bgColor={'brand.primary.600'}
-          position={'absolute'}
-          color={'brand.white'}
-          px={8}
-          py={2}
-          borderRadius={4}
-          top={-8}
-          left={{ base: '25%', md: '20%' }}
-          fontWeight={'semiBold'}
-          className='badge'
-        >
-          Recommended
-        </Box>
-      )}
-      <Stack>
-        <Text
-          as={'span'}
-          fontSize={'heading5'}
-          fontWeight={'semiBold'}
-          className='plan-name'
-        >
-          {name}
+      <Stack spacing={4}>
+        <Flex align="center" justify="space-between" gap={3}>
+          <Heading as="h3">{plan?.name ?? "Custom"}</Heading>
+          {selectable && plan && (
+            <Box
+              aria-hidden="true"
+              boxSize="24px"
+              border="2px solid"
+              borderColor={selected ? "brand.primary.600" : "#C9BCE0"}
+              borderRadius="full"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              flexShrink={0}
+              bg="white"
+            >
+              {selected && (
+                <Box
+                  boxSize="12px"
+                  borderRadius="full"
+                  bg="brand.primary.600"
+                />
+              )}
+            </Box>
+          )}
+        </Flex>
+        <Text className="pricing-description">
+          {plan?.description ??
+            "Choose the modules and seats you need. We’ll price a plan around your team."}
         </Text>
-        <Heading
-          as={'h2'}
-          fontSize={54}
-          fontWeight={'semiBold'}
-          color={'brand.primary.600'}
-          className='amount'
+        <div className="pricing-rate">
+          <strong>{price ? formatPlanPrice(price) : "Let’s talk"}</strong>
+          {price && (
+            <span>
+              {price.perSeat ? "per user / " : "per "}
+              {price.interval === "Monthly" ? "month" : "year"}
+            </span>
+          )}
+        </div>
+        <CustomButton
+          variant={plan ? "primary" : "primary-outline"}
+          color={plan ? "brand.white" : "brand.primary.600"}
+          bg={plan ? "brand.primary.600" : "white"}
+          _hover={
+            plan
+              ? { backgroundColor: "brand.primary.700", color: "brand.white" }
+              : undefined
+          }
+          w="100%"
+          minH="48px"
+          onClick={onClick}
         >
-          {AppUtilities.formatAmount(price)}
-        </Heading>
-        <Text
-          fontSize={'label'}
-          fontWeight={'bold'}
-          color={'brand.primary.600'}
-          className='duration'
-        >
-          per user per {type}
-        </Text>
-        <Text fontSize={'paragraph'} color={'brand.gray.900'} className='desc'>
-          {description}
-        </Text>
-
-        <Box my={10}>
-          <CustomButton w={'100%'} className='btn' onClick={onClick}>
-            {isOnboardingPage ? 'Continue' : 'Get Started'}
-          </CustomButton>
-        </Box>
+          {actionLabel ?? (plan ? "Get started" : "Talk to sales")}
+        </CustomButton>
       </Stack>
-
-      <List>
-        {benefits.map((item: any, i: number) => (
-          <ListItem key={i}>
-            <Flex alignItems={'center'}>
-              <ListIcon fontSize={'heading5'}>
-                <BiCheck />
-              </ListIcon>
-              {item.addsonTitle}
-            </Flex>
+      <Text className="pricing-includes">
+        {plan ? "Includes:" : "Built around you:"}
+      </Text>
+      <List spacing={2}>
+        {features.map((feature, index) => (
+          <ListItem key={index} className="pricing-feature">
+            <img src="/assets/pricing/31d18.svg" alt="" />
+            {feature}
           </ListItem>
         ))}
       </List>
