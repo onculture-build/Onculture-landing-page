@@ -10,7 +10,8 @@ import CourseListSection from "../../components/course-list-section";
 const CourseInfo = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const courseInfo = CourseData?.find((course) => course?.slug === id);
+  const courses: Array<Omit<(typeof CourseData)[number], 'videoUrl'> & { videoUrl?: string | null }> = CourseData;
+  const courseInfo = courses.find((course) => course.slug === id);
 
   if (!courseInfo?.isReady) {
     return <ErrorPage errorTitle="Cannot find requested course" />;
