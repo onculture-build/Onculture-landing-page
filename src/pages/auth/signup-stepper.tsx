@@ -22,14 +22,22 @@ export default function SignupStepper({
   const visibleSteps = billingEnabled ? steps : steps.slice(0, 2);
   return (
     <Stack w="full" maxW="520px" mx="auto">
-      <Stepper index={currentStep} colorScheme="purple" gap="0">
+      <Stepper
+        index={currentStep}
+        colorScheme="purple"
+        gap="0"
+        style={{ alignItems: "flex-start" }}
+      >
         {visibleSteps.map((step, index) => (
           <Step
             key={step}
             style={{
+              flex: "1 1 0",
+              minWidth: 0,
               flexDirection: "column",
               alignItems: "center",
               position: "relative",
+              gap: 0,
             }}
           >
             <StepIndicator
@@ -60,6 +68,7 @@ export default function SignupStepper({
               mt={2}
               fontSize={{ base: "12px", md: "14px" }}
               fontWeight="semiBold"
+              textAlign="center"
               sx={{
                 "[data-status=complete] &": { color: "brand.primary.600" },
                 "[data-status=active] &": { color: "brand.primary.600" },
@@ -73,9 +82,10 @@ export default function SignupStepper({
               <StepSeparator
                 style={{
                   position: "absolute",
-                  top: "14px",
+                  top: "13px",
                   left: "calc(50% + 18px)",
                   width: "calc(100% - 36px)",
+                  margin: 0,
                 }}
               />
             )}
