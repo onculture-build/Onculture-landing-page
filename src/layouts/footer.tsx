@@ -1,3 +1,4 @@
+import { useBillingEnabled } from '../services/queries/billing-rollout';
 import {
   Box,
   Flex,
@@ -14,6 +15,7 @@ import { PageRoutes } from '../lib/constants';
 import ViewportContainer from './container';
 
 const Footer = () => {
+  const billingEnabled = useBillingEnabled();
   return (
     <Box
       as='footer'
@@ -48,6 +50,9 @@ const Footer = () => {
               <Link to={PageRoutes.home} style={{ fontSize: '1.5rem' }}>
                 About ThePeoplePractice
               </Link>
+              {billingEnabled && <Link to={`/${PageRoutes.pricing}`} style={{ fontSize: '1.5rem' }}>
+                Pricing
+              </Link>}
               <Link to={PageRoutes.faq} style={{ fontSize: '1.5rem' }}>
                 FAQ
               </Link>
